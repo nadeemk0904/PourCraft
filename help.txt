@@ -1,0 +1,14 @@
+ai gfemini se android studio ->github pe->then downlaod zip->then extarct-> 
+Initialize Capacitor in the project:npx cap init
+Build the web app and add the Android project::
+npm run build
+npx cap add android
+
+Launch Android Studio, click Open, and select the android folder inside Downloads\PourCraft-main\PourCraft-main (do not open the outer PourCraft-main folder). Wait for the initial Gradle sync to finish.
+Verification: The bottom status bar shows "Gradle sync finished" with no red errors in the Build tab.
+Create an Upload Keystore
+4.Build the Release AAB:2–4 min.Select release under Build Variants and click Create. Android Studio compiles your production bundle.Verification: A notification appears in the bottom-right corner with a locate link pointing to android\app\release\app-release.aab.
+
+
+
+  privacy policy wala : https://nadeemk0904.github.io/PourCraft/privacy.html
