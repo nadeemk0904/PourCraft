@@ -1,0 +1,242 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Default-deny global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerified() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStringList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() >= 1 && arr[0].size() <= 24));
+    }
+
+    function isValidPowerUps(p) {
+      return p is map
+        && p.keys().hasAll(['hint', 'undo', 'extraBottle', 'shuffle'])
+        && p.keys().hasOnly(['hint', 'undo', 'extraBottle', 'shuffle'])
+        && p.hint is int && p.hint >= 0 && p.hint <= 999
+        && p.undo is int && p.undo >= 0 && p.undo <= 999
+        && p.extraBottle is int && p.extraBottle >= 0 && p.extraBottle <= 999
+        && p.shuffle is int && p.shuffle >= 0 && p.shuffle <= 999;
+    }
+
+    function isValidUserSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'highestLevel', 'currentLevel', 'tutorialCompleted',
+          'totalScore', 'coins', 'dailyStreak', 'lastDailyDate', 'dailyBestScore',
+          'equippedBottleSkin', 'equippedCharacterSkin', 'equippedTheme', 'equippedPalette',
+          'unlockedBottleSkins', 'unlockedCharacterSkins', 'unlockedThemes', 'unlockedPalettes',
+          'powerUps', 'darkMode', 'soundEnabled', 'colorBlindSymbols', 'notificationsEnabled',
+          'adsRemoved', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'highestLevel', 'currentLevel', 'tutorialCompleted',
+          'totalScore', 'coins', 'dailyStreak', 'lastDailyDate', 'dailyBestScore',
+          'equippedBottleSkin', 'equippedCharacterSkin', 'equippedTheme', 'equippedPalette',
+          'unlockedBottleSkins', 'unlockedCharacterSkins', 'unlockedThemes', 'unlockedPalettes',
+          'powerUps', 'darkMode', 'soundEnabled', 'colorBlindSymbols', 'notificationsEnabled',
+          'adsRemoved', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32
+        && data.highestLevel is int && data.highestLevel >= 1 && data.highestLevel <= 350
+        && data.currentLevel is int && data.currentLevel >= 1 && data.currentLevel <= 350
+        && data.tutorialCompleted is bool
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 100000000
+        && data.coins is int && data.coins >= 0 && data.coins <= 10000000
+        && data.dailyStreak is int && data.dailyStreak >= 0 && data.dailyStreak <= 10000
+        && data.lastDailyDate is string && data.lastDailyDate.size() <= 16
+        && data.dailyBestScore is int && data.dailyBestScore >= 0 && data.dailyBestScore <= 1000000
+        && data.equippedBottleSkin is string && data.equippedBottleSkin.size() >= 1 && data.equippedBottleSkin.size() <= 24
+        && data.equippedCharacterSkin is string && data.equippedCharacterSkin.size() >= 1 && data.equippedCharacterSkin.size() <= 24
+        && data.equippedTheme is string && data.equippedTheme.size() >= 1 && data.equippedTheme.size() <= 24
+        && data.equippedPalette is string && data.equippedPalette.size() >= 1 && data.equippedPalette.size() <= 24
+        && isValidStringList(data.unlockedBottleSkins, 12)
+        && isValidStringList(data.unlockedCharacterSkins, 12)
+        && isValidStringList(data.unlockedThemes, 12)
+        && isValidStringList(data.unlockedPalettes, 12)
+        && isValidPowerUps(data.powerUps)
+        && data.darkMode is bool
+        && data.soundEnabled is bool
+        && data.colorBlindSymbols is bool
+        && data.notificationsEnabled is bool
+        && data.adsRemoved is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll([
+          'userId', 'displayName', 'totalScore', 'highestLevel',
+          'dailyScore', 'characterSkin', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'displayName', 'totalScore', 'highestLevel',
+          'dailyScore', 'characterSkin', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 100000000
+        && data.highestLevel is int && data.highestLevel >= 1 && data.highestLevel <= 350
+        && data.dailyScore is int && data.dailyScore >= 0 && data.dailyScore <= 1000000
+        && data.characterSkin is string && data.characterSkin.size() >= 1 && data.characterSkin.size() <= 24
+        && data.isPublic is bool && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFriendChallengeBase(data) {
+      return data.code is string && data.code.size() >= 4 && data.code.size() <= 16 && data.code.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.creatorUid)
+        && data.creatorName is string && data.creatorName.size() >= 1 && data.creatorName.size() <= 32
+        && data.creatorCharacter is string && data.creatorCharacter.size() >= 1 && data.creatorCharacter.size() <= 24
+        && data.levelNumber is int && data.levelNumber >= 1 && data.levelNumber <= 350
+        && data.seed is int && data.seed >= 0 && data.seed <= 4294967296
+        && data.targetScore is int && data.targetScore >= 0 && data.targetScore <= 1000000
+        && data.targetMoves is int && data.targetMoves >= 1 && data.targetMoves <= 500
+        && data.status in ['open', 'completed']
+        && data.isPublic is bool && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFriendChallengeCreate(data) {
+      return data.keys().hasAll([
+          'code', 'creatorUid', 'creatorName', 'creatorCharacter', 'levelNumber',
+          'seed', 'targetScore', 'targetMoves', 'status', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'code', 'creatorUid', 'creatorName', 'creatorCharacter', 'levelNumber',
+          'seed', 'targetScore', 'targetMoves', 'status', 'isPublic', 'createdAt', 'updatedAt'
+        ])
+        && isValidFriendChallengeBase(data)
+        && data.creatorUid == request.auth.uid
+        && data.status == 'open';
+    }
+
+    function isValidFriendChallengeComplete(data) {
+      return data.keys().hasAll([
+          'code', 'creatorUid', 'creatorName', 'creatorCharacter', 'levelNumber',
+          'seed', 'targetScore', 'targetMoves', 'status', 'isPublic', 'createdAt', 'updatedAt',
+          'challengerUid', 'challengerName', 'challengerScore', 'challengerMoves'
+        ])
+        && data.keys().hasOnly([
+          'code', 'creatorUid', 'creatorName', 'creatorCharacter', 'levelNumber',
+          'seed', 'targetScore', 'targetMoves', 'status', 'isPublic', 'createdAt', 'updatedAt',
+          'challengerUid', 'challengerName', 'challengerScore', 'challengerMoves'
+        ])
+        && isValidFriendChallengeBase(data)
+        && data.status == 'completed'
+        && isValidId(data.challengerUid)
+        && data.challengerUid == request.auth.uid
+        && data.challengerName is string && data.challengerName.size() >= 1 && data.challengerName.size() <= 32
+        && data.challengerScore is int && data.challengerScore >= 0 && data.challengerScore <= 1000000
+        && data.challengerMoves is int && data.challengerMoves >= 1 && data.challengerMoves <= 500;
+    }
+
+    // Collection 1: Private Cloud Saves (Owner-only, no list)
+    match /saves/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserSave(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserSave(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'highestLevel', 'currentLevel', 'tutorialCompleted',
+          'totalScore', 'coins', 'dailyStreak', 'lastDailyDate', 'dailyBestScore',
+          'equippedBottleSkin', 'equippedCharacterSkin', 'equippedTheme', 'equippedPalette',
+          'unlockedBottleSkins', 'unlockedCharacterSkins', 'unlockedThemes', 'unlockedPalettes',
+          'powerUps', 'darkMode', 'soundEnabled', 'colorBlindSymbols', 'notificationsEnabled',
+          'adsRemoved', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Collection 2: Public Global Leaderboard (Zero PII)
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'totalScore', 'highestLevel', 'dailyScore', 'characterSkin', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+    }
+
+    // Collection 3: Direct Friend Challenges
+    match /challenges/{challengeId} {
+      allow get: if isValidId(challengeId) && existing().isPublic == true;
+      allow list: if isSignedIn() && existing().creatorUid == request.auth.uid;
+      allow create: if isValidId(challengeId)
+        && isVerified()
+        && isValidFriendChallengeCreate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(challengeId)
+        && isVerified()
+        && isValidFriendChallengeComplete(incoming())
+        && existing().status == 'open'
+        && incoming().creatorUid == existing().creatorUid
+        && incoming().code == existing().code
+        && incoming().levelNumber == existing().levelNumber
+        && incoming().seed == existing().seed
+        && incoming().targetScore == existing().targetScore
+        && incoming().targetMoves == existing().targetMoves
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'challengerUid', 'challengerName', 'challengerScore', 'challengerMoves', 'updatedAt'
+        ]);
+      allow delete: if isValidId(challengeId)
+        && isVerified()
+        && existing().creatorUid == request.auth.uid;
+    }
+  }
+}

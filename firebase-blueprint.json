@@ -1,0 +1,143 @@
+{
+  "entities": {
+    "UserSave": {
+      "title": "UserSave",
+      "description": "Private cloud save state for a PourCraft player's campaign progress, coins, cosmetics, and settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "highestLevel": { "type": "integer" },
+        "currentLevel": { "type": "integer" },
+        "tutorialCompleted": { "type": "boolean" },
+        "totalScore": { "type": "integer" },
+        "coins": { "type": "integer" },
+        "dailyStreak": { "type": "integer" },
+        "lastDailyDate": { "type": "string", "maxLength": 16 },
+        "dailyBestScore": { "type": "integer" },
+        "equippedBottleSkin": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "equippedCharacterSkin": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "equippedTheme": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "equippedPalette": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "unlockedBottleSkins": { "type": "array" },
+        "unlockedCharacterSkins": { "type": "array" },
+        "unlockedThemes": { "type": "array" },
+        "unlockedPalettes": { "type": "array" },
+        "powerUps": { "type": "object" },
+        "darkMode": { "type": "boolean" },
+        "soundEnabled": { "type": "boolean" },
+        "colorBlindSymbols": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "adsRemoved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "highestLevel",
+        "currentLevel",
+        "tutorialCompleted",
+        "totalScore",
+        "coins",
+        "dailyStreak",
+        "lastDailyDate",
+        "dailyBestScore",
+        "equippedBottleSkin",
+        "equippedCharacterSkin",
+        "equippedTheme",
+        "equippedPalette",
+        "unlockedBottleSkins",
+        "unlockedCharacterSkins",
+        "unlockedThemes",
+        "unlockedPalettes",
+        "powerUps",
+        "darkMode",
+        "soundEnabled",
+        "colorBlindSymbols",
+        "notificationsEnabled",
+        "adsRemoved",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public competitive ranking record containing no PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "totalScore": { "type": "integer" },
+        "highestLevel": { "type": "integer" },
+        "dailyScore": { "type": "integer" },
+        "characterSkin": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "isPublic": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "totalScore",
+        "highestLevel",
+        "dailyScore",
+        "characterSkin",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendChallenge": {
+      "title": "FriendChallenge",
+      "description": "Shareable direct friend challenge seed and target score.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 16, "pattern": "^[A-Z0-9\\-]+$" },
+        "creatorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "creatorName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "creatorCharacter": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "levelNumber": { "type": "integer" },
+        "seed": { "type": "integer" },
+        "targetScore": { "type": "integer" },
+        "targetMoves": { "type": "integer" },
+        "status": { "type": "string", "enum": ["open", "completed"] },
+        "isPublic": { "type": "boolean" },
+        "challengerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "challengerName": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "challengerScore": { "type": "integer" },
+        "challengerMoves": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "code",
+        "creatorUid",
+        "creatorName",
+        "creatorCharacter",
+        "levelNumber",
+        "seed",
+        "targetScore",
+        "targetMoves",
+        "status",
+        "isPublic",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/saves/{userId}": {
+      "schema": { "$ref": "#/entities/UserSave" },
+      "description": "Owner-only cloud save documents keyed by authenticated UID."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public global leaderboard documents keyed by authenticated UID."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/FriendChallenge" },
+      "description": "Direct friend challenge documents keyed by challenge code."
+    }
+  }
+}

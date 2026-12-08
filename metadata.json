@@ -1,0 +1,6 @@
+{
+  "name": "PourCraft",
+  "description": "An artisanal liquid sorting and bottle-filling puzzle game with daily challenges, global leaderboards, cloud saves, offline play, and unlockable skins.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
